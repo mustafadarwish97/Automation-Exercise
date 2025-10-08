@@ -15,6 +15,8 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
+import java.sql.Time;
+
 @Epic("Automation Exercise")
 @Feature("UI User Management")
 @Story("User Registration")
@@ -24,23 +26,76 @@ import org.testng.annotations.Test;
 public class RegisterTest extends BaseTest {
      String timestamp = TimeManager.getSimpleTimestamp();
 
-
     //Tests
     @Description("Verify user can sign up with valid data")
     @Test
     public void validSignUpTC() {
-
+        new SignupLoginPage(driver).navigate()
+                .enterSignupName(testData.getJsonData("name"))
+                .enterSignupEmail(testData.getJsonData("email") + timestamp + "@gmail.com")
+                .clickSignupButton();
+                new SignupPage(driver)
+                .fillRegisterationForm(
+                        testData.getJsonData("titleMale"),
+                        testData.getJsonData("password"),
+                        testData.getJsonData("day"),
+                        testData.getJsonData("month"),
+                        testData.getJsonData("year"),
+                        testData.getJsonData("firstName"),
+                        testData.getJsonData("lastName"),
+                        testData.getJsonData("companyName"),
+                        testData.getJsonData("address1"),
+                        testData.getJsonData("address2"),
+                        testData.getJsonData("country"),
+                        testData.getJsonData("state"),
+                        testData.getJsonData("city"),
+                        testData.getJsonData("zipcode"),
+                        testData.getJsonData("mobileNumber")
+                )
+                .clickCreateAccountButton()
+                .verifyAccountCreated();
+        new UserManagementAPI().deleteUserAccount(
+                  testData.getJsonData("email") + timestamp + "@gmail.com",
+                        testData.getJsonData("password"))
+                .verifyUserDeletedSuccessfully();
     }
 
     //Tests
-    @Description("Verify user can sign up with valid data")
+
+    @Description("Verify Error Message When Account Created Before")
     @Test
     public void invalidSignUpTC() {
 
+        new UserManagementAPI().createRegisterUserAccount(
+                        testData.getJsonData("name"),
+                        testData.getJsonData("email") + timestamp + "@gmail.com",
+                        testData.getJsonData("password"),
+                        testData.getJsonData("titleMale"),
+                        testData.getJsonData("day"),
+                        testData.getJsonData("month"),
+                        testData.getJsonData("year"),
+                        testData.getJsonData("firstName"),
+                        testData.getJsonData("lastName"),
+                        testData.getJsonData("companyName"),
+                        testData.getJsonData("address1"),
+                        testData.getJsonData("address2"),
+                        testData.getJsonData("country"),
+                        testData.getJsonData("state"),
+                        testData.getJsonData("city"),
+                        testData.getJsonData("zipcode"),
+                        testData.getJsonData("mobileNumber")
+                )
+                .verifyUserCreatedSuccessfully();
+        new SignupLoginPage(driver).navigate()
+                .enterSignupName(testData.getJsonData("name"))
+                .enterSignupEmail(testData.getJsonData("email") + timestamp + "@gmail.com")
+                .clickSignupButton()
+                .verifyRegisterErrorMsg(testData.getJsonData("messages.error"));
+        new UserManagementAPI().deleteUserAccount(
+                  testData.getJsonData("email") + timestamp + "@gmail.com",
+                        testData.getJsonData("password"))
+                .verifyUserDeletedSuccessfully();
     }
-
-
-
 
     //Configurations
     @BeforeClass

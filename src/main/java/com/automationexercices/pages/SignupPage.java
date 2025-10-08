@@ -90,7 +90,7 @@ public class SignupPage {
     @Step("Click Continue Button")
     public NavigationBarComponent clickContinueButton() {
         driver.element().click(continueButton);
-        return  new NavigationBarComponent(driver);
+        return new NavigationBarComponent(driver);
     }
 
 

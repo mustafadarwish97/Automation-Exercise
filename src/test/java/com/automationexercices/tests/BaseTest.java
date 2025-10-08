@@ -11,9 +11,6 @@ public class BaseTest implements WebDriverProvider {
     protected JsonReader testData;
 
 
-
-
-
     @Override
     public WebDriver getWebDriver() {
         return driver.get();
